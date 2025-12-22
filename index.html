@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎪 Ball Toss Carnival - Enhanced Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial Black', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 25%, #6bcf7f 50%, #4d96ff 75%, #ff6b9d 100%);
+            background-size: 400% 400%;
+            animation: carnivelGradient 15s ease infinite;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes carnivelGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Carnival decorations */
+        body::before,
+        body::after {
+            content: '🎪';
+            position: fixed;
+            font-size: 80px;
+            opacity: 0.3;
+            animation: float 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        body::before {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        body::after {
+            bottom: 10%;
+            right: 5%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            max-width: 1200px;
+            max-height: 800px;
+            perspective: 1000px;
+        }
+
+        #gameCanvas {
+            display: block;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
+            cursor: crosshair;
+            width: 100%;
+            height: 100%;
+            border: 8px solid gold;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 
+                        inset 0 0 20px rgba(255, 255, 255, 0.3),
+                        0 0 60px rgba(255, 107, 107, 0.4);
+            border-radius: 20px;
+        }
+
+        #uiOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .ui-panel {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.7);
+            color: gold;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            border: 3px solid gold;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+        }
+
+        #scorePanel {
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+        }
+
+        #scoresPanel {
+            top: 120px;
+            left: 20px;
+            font-size: 18px;
+            z-index: 100;
+        }
+
+        #ballsPanel {
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        #levelPanel {
+            top: 120px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        #titleText {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 72px;
+            color: gold;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.9),
+                         0 0 40px rgba(255, 107, 107, 0.6),
+                         3px 3px 0 rgba(0, 0, 0, 0.8);
+            font-weight: bold;
+            z-index: 200;
+            pointer-events: none;
+            animation: titlePulse 1s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        #gameOverPanel {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            border: 5px solid gold;
+            text-align: center;
+            z-index: 300;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            display: none;
+            pointer-events: auto;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        #gameOverPanel h1 {
+            font-size: 48px;
+            color: gold;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.9);
+        }
+
+        #gameOverPanel p {
+            font-size: 24px;
+            color: #fff;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        #restartBtn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, gold, #FFD700);
+            border: 3px solid #FFA500;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #333;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+            transition: all 0.3s ease;
+            pointer-events: auto;
+        }
+
+        #restartBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.9);
+        }
+
+        #restartBtn:active {
+            transform: scale(0.95);
+        }
+
+        #instructionsPanel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: gold;
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid gold;
+            font-size: 16px;
+            text-align: center;
+            z-index: 100;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.8);
+        }
+
+        @media (max-width: 768px) {
+            #gameCanvas {
+                border-width: 4px;
+            }
+
+            .ui-panel {
+                font-size: 18px;
+                padding: 15px;
+                border-width: 2px;
+            }
+
+            #scoresPanel {
+                font-size: 14px;
+            }
+
+            #titleText {
+                font-size: 48px;
+            }
+
+            #instructionsPanel {
+                font-size: 12px;
+                padding: 10px 15px;
+            }
+        }
+
+        /* Responsive canvas */
+        @media (max-height: 600px) {
+            #gameContainer {
+                max-height: 100vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div id="uiOverlay">
+            <div id="scorePanel" class="ui-panel">
+                💰 Score: <span id="scoreValue">0</span>
+            </div>
+            <div id="scoresPanel" class="ui-panel">
+                📊 Results:<br>
+                <span id="scoresValue">0/0</span>
+            </div>
+            <div id="ballsPanel" class="ui-panel">
+                🎾 Balls: <span id="ballsValue">0</span>
+            </div>
+            <div id="levelPanel" class="ui-panel">
+                ⭐ Level: <span id="levelValue">1</span>
+            </div>
+            <div id="instructionsPanel">
+                <span id="instructionText">Click/Tap to Throw • Drag for Angle/Power</span>
+            </div>
+        </div>
+
+        <div id="gameOverPanel">
+            <h1>🎪 Game Over! 🎪</h1>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <p>Cups Landed: <span id="finalCups">0</span>/<span id="totalCups">0</span></p>
+            <p>Accuracy: <span id="accuracy">0</span>%</p>
+            <button id="restartBtn">Play Again</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
